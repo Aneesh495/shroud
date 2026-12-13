@@ -74,8 +74,23 @@ def validate_hlsl_one(glslang, spirv_val, root, fpath):
     return True, rel, ",".join(f"{e}:{s}" for e, s in targets)
 
 
-def validate_hlsl_suite(root, quiet=False):
+def validate_hlsl_suite(root, quiet=False, *, required=False):
     shaders_dir = os.path.join(root, "shaders")
+    hlsl_files = []
+    for dirpath, _, filenames in os.walk(shaders_dir):
+        for fname in filenames:
+            if fname.endswith(".hlsl"):
+                hlsl_files.append(os.path.join(dirpath, fname))
+    hlsl_files.sort()
+
+    if not hlsl_files:
+        message = "No .hlsl files found in shaders/."
+        if required:
+            print(f"ERROR: {message}", file=sys.stderr)
+            return False
+        print(f"{message} Skipping HLSL.")
+        return True
+
     glslang = subprocess.run(
         ["which", "glslangValidator"], capture_output=True, text=True
     ).stdout.strip()
@@ -86,17 +101,6 @@ def validate_hlsl_suite(root, quiet=False):
     spirv_val = subprocess.run(
         ["which", "spirv-val"], capture_output=True, text=True
     ).stdout.strip()
-
-    hlsl_files = []
-    for dirpath, _, filenames in os.walk(shaders_dir):
-        for fname in filenames:
-            if fname.endswith(".hlsl"):
-                hlsl_files.append(os.path.join(dirpath, fname))
-    hlsl_files.sort()
-
-    if not hlsl_files:
-        print("No .hlsl files found in shaders/.")
-        return True
 
     print(
         f"Validating {len(hlsl_files)} HLSL shaders via glslangValidator"
@@ -148,7 +152,7 @@ def main():
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     ok = True
     if not args.wgsl_only:
-        ok = validate_hlsl_suite(root, quiet=args.quiet) and ok
+        ok = validate_hlsl_suite(root, quiet=args.quiet, required=args.hlsl_only) and ok
     if not args.hlsl_only:
         ok = validate_wgsl_suite(root) and ok
     sys.exit(0 if ok else 1)
