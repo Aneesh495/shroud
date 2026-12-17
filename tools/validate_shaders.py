@@ -144,8 +144,9 @@ def validate_wgsl_suite(root):
 
 def main():
     parser = argparse.ArgumentParser(description="Validate Shroud HLSL and WGSL shaders")
-    parser.add_argument("--hlsl-only", action="store_true", help="Only validate HLSL shaders")
-    parser.add_argument("--wgsl-only", action="store_true", help="Only validate WGSL shaders")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--hlsl-only", action="store_true", help="Only validate HLSL shaders")
+    backend.add_argument("--wgsl-only", action="store_true", help="Only validate WGSL shaders")
     parser.add_argument("--quiet", action="store_true", help="Only print failures and summary")
     args = parser.parse_args()
 
