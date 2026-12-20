@@ -6,6 +6,16 @@ import unittest
 
 
 class ShaderSelectionTests(unittest.TestCase):
+    def test_missing_cargo_is_reported_without_a_traceback(self):
+        import os
+        script = Path(__file__).resolve().parents[2] / "tools" / "validate_shaders.py"
+        result = subprocess.run([sys.executable, str(script), "--wgsl-only"],
+                                env={**os.environ, "PATH": ""},
+                                text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("cargo is required", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_conflicting_only_flags_cannot_skip_both_backends(self):
         script = Path(__file__).resolve().parents[2] / "tools" / "validate_shaders.py"
         for flags in (("--hlsl-only", "--wgsl-only"), ("--wgsl-only", "--hlsl-only")):
