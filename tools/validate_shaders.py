@@ -138,7 +138,11 @@ def validate_hlsl_suite(root, quiet=False, *, required=False):
 def validate_wgsl_suite(root):
     shaders_dir = os.path.join(root, "shaders")
     cmd = ["cargo", "run", "-q", "-p", "shroud-cli", "--", "validate", shaders_dir]
-    res = subprocess.run(cmd, cwd=root)
+    try:
+        res = subprocess.run(cmd, cwd=root)
+    except FileNotFoundError:
+        print("ERROR: cargo is required to validate WGSL shaders.", file=sys.stderr)
+        return False
     return res.returncode == 0
 
 
