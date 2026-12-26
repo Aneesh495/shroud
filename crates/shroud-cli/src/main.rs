@@ -207,9 +207,21 @@ fn main() {
     }
 
     match args[1].as_str() {
+        "--help" | "-h" | "help" => {
+            if args.len() != 2 {
+                eprintln!("Error: unexpected argument: {}", args[2]);
+                exit(1);
+            }
+            print_usage();
+            exit(0);
+        }
         "validate" => {
             if args.len() < 3 {
                 eprintln!("Error: validate requires a shader path or directory");
+                exit(1);
+            }
+            if args.len() > 3 {
+                eprintln!("Error: unexpected argument: {}", args[3]);
                 exit(1);
             }
             if !validate_path(Path::new(&args[2])) {
@@ -221,19 +233,35 @@ fn main() {
                 eprintln!("Error: {} requires a script path or directory", args[1]);
                 exit(1);
             }
+            if args.len() > 3 {
+                eprintln!("Error: unexpected argument: {}", args[3]);
+                exit(1);
+            }
             if !test_rhai_path(Path::new(&args[2])) {
                 exit(1);
             }
         }
         "bench" => {
+            if args.len() > 3 {
+                eprintln!("Error: unexpected argument: {}", args[3]);
+                exit(1);
+            }
             let dir = if args.len() >= 3 {
                 Path::new(&args[2])
             } else {
                 Path::new("shaders")
             };
+            if !dir.is_dir() {
+                eprintln!("Error: shader directory does not exist: {}", dir.display());
+                exit(1);
+            }
             run_bench(dir);
         }
         "verify" => {
+            if args.len() > 2 {
+                eprintln!("Error: unexpected argument: {}", args[2]);
+                exit(1);
+            }
             let ok_shaders = validate_path(Path::new("shaders"));
             let ok_scripts = if Path::new("scripts").exists() {
                 test_rhai_path(Path::new("scripts"))
@@ -246,6 +274,10 @@ fn main() {
             println!("VERIFY: All checks passed.");
         }
         "info" => {
+            if args.len() > 2 {
+                eprintln!("Error: unexpected argument: {}", args[2]);
+                exit(1);
+            }
             println!("Shroud Engine v0.1.0");
             println!("Target Architecture: WebGPU Shading Language (WGSL) compute pipelines");
             println!("Scripting & Glue Stack: Rhai / Rust 2021 / C ABI / Python 3");
